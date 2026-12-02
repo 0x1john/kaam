@@ -83,7 +83,11 @@ class Handler(BaseHTTPRequestHandler):
                 requests = [dict(r) for r in db.execute("SELECT * FROM requests ORDER BY at DESC")]
             return self.send_json({"workers": workers, "jobs": jobs, "requests": requests})
         if route == "/" or route == "/index.html":
-            body = (ROOT / "index.html").read_bytes()
+            page = (ROOT / "index.html").read_text(encoding="utf-8-sig")
+            if page.startswith("---"):
+                page = page.split("---", 2)[-1]
+            page = page.replace('<link rel="stylesheet" href="{{ \'/assets/css/style.css\' | relative_url }}">', "")
+            body = page.encode("utf-8")
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
             self.send_header("Content-Length", str(len(body)))
