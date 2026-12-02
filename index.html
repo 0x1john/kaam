@@ -1,0 +1,1507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F7F5F1">
+<title>Kaam — Local hiring, refined</title>
+<style>
+/* ============================================================
+   KAAM — design tokens
+   ============================================================ */
+:root{
+  --bg:#F7F5F1;
+  --surface:#FFFFFF;
+  --ink:#12161A;
+  --ink-2:#3C444D;
+  --muted:#8A8F97;
+  --line:rgba(18,22,26,.075);
+  --line-2:rgba(18,22,26,.14);
+  --green:#0E5C3F;
+  --green-deep:#0A3F2B;
+  --green-soft:#E7EFE9;
+  --gold:#B08A4F;
+  --r-lg:22px;
+  --r-md:16px;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --sh:0 1px 2px rgba(18,22,26,.04), 0 12px 32px -20px rgba(18,22,26,.28);
+}
+*,*::before,*::after{box-sizing:border-box;}
+html{-webkit-text-size-adjust:100%;}
+body{
+  margin:0; background:#E8E5DF; color:var(--ink);
+  font-family:var(--sans); font-size:15px; line-height:1.45;
+  -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+  overscroll-behavior-y:none;
+}
+button{font-family:inherit;}
+svg{display:block;}
+
+/* ============================================================
+   App shell
+   ============================================================ */
+.app{
+  position:relative; max-width:1120px; margin:0 auto; min-height:100dvh;
+  background:var(--bg); padding-bottom:98px;
+  box-shadow:0 0 0 1px rgba(18,22,26,.05), 0 40px 90px -50px rgba(18,22,26,.45);
+}
+
+/* ---------- top bar ---------- */
+.topbar{
+  position:sticky; top:0; z-index:60;
+  display:flex; align-items:center; gap:10px;
+  padding:calc(14px + env(safe-area-inset-top)) 20px 12px;
+  background:rgba(247,245,241,.82);
+  backdrop-filter:saturate(180%) blur(16px);
+  -webkit-backdrop-filter:saturate(180%) blur(16px);
+  border-bottom:1px solid transparent;
+  transition:border-color .25s;
+}
+.topbar.scrolled{border-bottom-color:var(--line);}
+.brand{display:flex; align-items:center; gap:9px; flex:1; cursor:pointer; background:none; border:0; padding:0;}
+.brand-dot{width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 0 4px rgba(14,92,63,.10);}
+.brand-name{font-family:var(--serif); font-size:22px; letter-spacing:-.02em; color:var(--ink);}
+.brand-name em{font-style:normal; color:var(--muted); font-size:14px; letter-spacing:.02em; margin-left:6px;}
+
+.iconbtn{
+  width:38px; height:38px; flex:0 0 38px; border-radius:50%;
+  border:1px solid var(--line-2); background:transparent; color:var(--ink-2);
+  display:grid; place-items:center; cursor:pointer; transition:background .18s, color .18s, border-color .18s;
+}
+.iconbtn:hover{background:rgba(18,22,26,.04);}
+.iconbtn:active{transform:scale(.94);}
+.iconbtn.on{color:var(--green); border-color:rgba(14,92,63,.35); background:var(--green-soft);}
+
+.seg{display:flex; padding:3px; border-radius:999px; background:rgba(18,22,26,.055); gap:2px;}
+.seg button{
+  border:0; background:transparent; padding:6px 11px; border-radius:999px;
+  font-size:12px; font-weight:600; letter-spacing:.02em; color:var(--muted); cursor:pointer;
+  transition:.18s;
+}
+.seg button.on{background:var(--surface); color:var(--ink); box-shadow:0 1px 3px rgba(18,22,26,.12);}
+
+/* ---------- screens ---------- */
+main{padding:0 20px;}
+.screen{display:none;}
+.screen.active{display:block; animation:enter .34s cubic-bezier(.22,.9,.28,1);}
+@keyframes enter{from{opacity:0; transform:translateY(10px);} to{opacity:1; transform:none;}}
+
+/* ---------- page head (sub screens) ---------- */
+.pagehead{display:flex; align-items:flex-start; gap:14px; padding:18px 0 6px;}
+.pagehead h1{font-family:var(--serif); font-weight:400; font-size:27px; letter-spacing:-.02em; line-height:1.12;}
+.pagehead p{margin:5px 0 0; font-size:13px; color:var(--muted);}
+.pagehead .iconbtn{margin-top:4px;}
+
+/* ---------- hero ---------- */
+.hero{padding:26px 0 24px;}
+.eyebrow{
+  font-size:10.5px; letter-spacing:.2em; text-transform:uppercase;
+  font-weight:700; color:var(--muted); margin:0 0 14px;
+}
+.display{
+  font-family:var(--serif); font-weight:400; margin:0;
+  font-size:clamp(30px,8.2vw,37px); line-height:1.06; letter-spacing:-.025em;
+}
+.display em{font-style:italic; color:var(--green);}
+.lede{margin:14px 0 0; font-size:14.5px; line-height:1.55; color:var(--ink-2); max-width:34ch;}
+
+/* ---------- role cards ---------- */
+.roles{display:grid; gap:12px;}
+.rolecard{
+  display:flex; align-items:center; gap:16px; width:100%; text-align:left;
+  padding:18px; border-radius:var(--r-lg); cursor:pointer;
+  border:1px solid var(--line); background:var(--surface);
+  box-shadow:var(--sh); transition:transform .18s, box-shadow .18s;
+}
+.rolecard:active{transform:scale(.985);}
+.ricon{
+  width:46px; height:46px; flex:0 0 46px; border-radius:14px;
+  display:grid; place-items:center;
+  background:var(--green-soft); color:var(--green);
+}
+.rtext{flex:1; min-width:0;}
+.rtext strong{display:block; font-size:16px; font-weight:600; letter-spacing:-.01em;}
+.rtext small{display:block; margin-top:3px; font-size:13px; color:var(--muted);}
+.rarrow{color:var(--muted); flex:0 0 auto; transition:transform .2s;}
+.rolecard:active .rarrow{transform:translateX(3px);}
+
+.rolecard.primary{
+  background:linear-gradient(158deg,#125A3E 0%,#0A3B29 100%);
+  border-color:#0A3B29; color:#F6F2EA;
+  box-shadow:0 18px 40px -26px rgba(10,59,41,.9), 0 2px 6px rgba(10,59,41,.12);
+}
+.rolecard.primary .ricon{background:rgba(255,255,255,.11); color:#EAF2EC;}
+.rolecard.primary small{color:rgba(246,242,234,.62);}
+.rolecard.primary .rarrow{color:rgba(246,242,234,.7);}
+
+/* ---------- stats strip ---------- */
+.stats{display:flex; gap:8px; margin-top:26px; padding-top:20px; border-top:1px solid var(--line);}
+.stat{flex:1;}
+.stat b{display:block; font-family:var(--serif); font-weight:400; font-size:23px; letter-spacing:-.02em; font-variant-numeric:tabular-nums;}
+.stat span{display:block; margin-top:2px; font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); font-weight:700;}
+
+/* ---------- section heads ---------- */
+.sechead{display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin:26px 0 12px;}
+.sechead h2{font-size:15.5px; font-weight:650; letter-spacing:-.012em; margin:0;}
+.sechead .link{border:0; background:none; padding:0; font-size:12.5px; font-weight:650; color:var(--green); cursor:pointer;}
+
+/* ---------- chips ---------- */
+.chips{display:flex; gap:8px; overflow-x:auto; scrollbar-width:none; margin:0 -20px; padding:2px 20px 4px;}
+.chips::-webkit-scrollbar{display:none;}
+.chip{
+  flex:0 0 auto; height:36px; padding:0 15px; border-radius:999px;
+  border:1px solid var(--line-2); background:transparent;
+  font-size:13px; font-weight:550; color:var(--ink-2); cursor:pointer;
+  transition:background .18s, color .18s, border-color .18s;
+}
+.chip.on{background:var(--ink); border-color:var(--ink); color:#F6F3ED;}
+
+/* ---------- filter row ---------- */
+.toolrow{display:flex; align-items:center; justify-content:space-between; gap:12px; margin:16px 0 14px;}
+.countlabel{font-size:12.5px; color:var(--muted); font-weight:550;}
+.countlabel b{color:var(--ink); font-weight:700; font-variant-numeric:tabular-nums;}
+.switchrow{display:flex; align-items:center; gap:9px; font-size:12.5px; font-weight:550; color:var(--ink-2); cursor:pointer;}
+.switch{position:relative; width:40px; height:24px; flex:0 0 40px;}
+.switch input{position:absolute; opacity:0; width:100%; height:100%; margin:0; cursor:pointer;}
+.switch span{
+  position:absolute; inset:0; border-radius:999px; background:rgba(18,22,26,.13); transition:.22s;
+}
+.switch span::after{
+  content:""; position:absolute; top:3px; left:3px; width:18px; height:18px; border-radius:50%;
+  background:#fff; box-shadow:0 1px 3px rgba(18,22,26,.3); transition:.22s;
+}
+.switch input:checked + span{background:var(--green);}
+.switch input:checked + span::after{transform:translateX(16px);}
+
+/* ---------- worker card ---------- */
+.wcard{
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--r-lg);
+  padding:15px 16px; margin-bottom:11px; box-shadow:0 1px 2px rgba(18,22,26,.03);
+  transition:transform .16s, box-shadow .2s;
+}
+.wcard:active{transform:scale(.99);}
+.wtop{display:flex; align-items:center; gap:13px;}
+.avatar{
+  width:46px; height:46px; flex:0 0 46px; border-radius:14px;
+  display:grid; place-items:center;
+  font-family:var(--serif); font-size:19px; letter-spacing:.01em;
+}
+.who{flex:1; min-width:0;}
+.who h3{
+  margin:0; font-size:15.5px; font-weight:600; letter-spacing:-.012em;
+  display:flex; align-items:center; gap:7px;
+}
+.who p{margin:3px 0 0; font-size:12.5px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.price{text-align:right; flex:0 0 auto;}
+.price b{font-size:17.5px; font-weight:600; letter-spacing:-.015em; font-variant-numeric:tabular-nums;}
+.price span{display:block; font-size:9.5px; letter-spacing:.13em; text-transform:uppercase; color:var(--muted); font-weight:700; margin-top:1px;}
+
+.wfoot{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:13px; padding-top:12px; border-top:1px solid var(--line);}
+.status{display:inline-flex; align-items:center; gap:8px; font-size:12px; font-weight:600; color:var(--green);}
+.status i{width:6px; height:6px; border-radius:50%; background:currentColor; box-shadow:0 0 0 3px rgba(14,92,63,.14); font-style:normal;}
+.status.off{color:var(--muted);}
+.status.off i{box-shadow:0 0 0 3px rgba(18,22,26,.07);}
+.btn-select{
+  height:34px; padding:0 17px; border-radius:999px; border:1px solid var(--ink);
+  background:var(--ink); color:#F6F3ED; font-size:12.5px; font-weight:600; cursor:pointer;
+  transition:.18s;
+}
+.btn-select:active{transform:scale(.95);}
+.btn-select:disabled{
+  background:transparent; border-color:var(--line-2); color:var(--muted);
+  cursor:not-allowed; opacity:.75;
+}
+
+/* ---------- empty state ---------- */
+.empty{
+  text-align:center; padding:44px 24px; color:var(--muted); font-size:13.5px;
+  border:1px dashed var(--line-2); border-radius:var(--r-lg); background:rgba(255,255,255,.5);
+}
+
+/* ---------- post job promo ---------- */
+.promo{
+  margin-top:8px; padding:18px; border-radius:var(--r-lg);
+  background:linear-gradient(158deg,#F3F0E9,#EDE9E0);
+  border:1px solid rgba(18,22,26,.06);
+}
+.promo h3{margin:0; font-family:var(--serif); font-weight:400; font-size:19px; letter-spacing:-.015em;}
+.promo p{margin:6px 0 14px; font-size:13px; color:var(--ink-2); line-height:1.5;}
+
+/* ---------- buttons ---------- */
+.btn{
+  height:54px; width:100%; border-radius:15px; border:0; cursor:pointer;
+  display:flex; align-items:center; justify-content:center; gap:9px;
+  font-size:15px; font-weight:600; letter-spacing:-.005em;
+  transition:transform .16s, box-shadow .2s, background .18s;
+}
+.btn-primary{background:var(--green); color:#F5F1E9; box-shadow:0 14px 28px -18px rgba(14,92,63,.95);}
+.btn-primary:active{transform:translateY(1px); background:var(--green-deep);}
+.btn-ghost{background:transparent; border:1px solid var(--line-2); color:var(--ink);}
+.btn-ghost:active{background:rgba(18,22,26,.04);}
+.btn-sm{height:42px; font-size:13.5px; border-radius:12px; width:auto; padding:0 20px;}
+
+/* ---------- profile card ---------- */
+.profile{
+  border-radius:var(--r-lg); padding:20px; color:#F6F2EA;
+  background:linear-gradient(158deg,#125A3E,#0A3B29);
+  box-shadow:0 20px 44px -30px rgba(10,59,41,.95);
+}
+.pf-top{display:flex; align-items:center; gap:14px;}
+.pf-top .avatar{background:rgba(255,255,255,.12); color:#F6F2EA;}
+.pf-name{font-size:17px; font-weight:600; letter-spacing:-.012em;}
+.pf-meta{font-size:12.5px; color:rgba(246,242,234,.6); margin-top:3px;}
+.pf-rate{margin-left:auto; text-align:right;}
+.pf-rate b{font-size:19px; font-weight:600; font-variant-numeric:tabular-nums;}
+.pf-rate span{display:block; font-size:9.5px; letter-spacing:.13em; text-transform:uppercase; color:rgba(246,242,234,.55); font-weight:700;}
+.pf-bottom{display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:16px; padding-top:15px; border-top:1px solid rgba(255,255,255,.13);}
+.pf-status{display:flex; align-items:center; gap:8px; font-size:12.5px; font-weight:600; color:#BFE3CD;}
+.pf-status i{width:6px;height:6px;border-radius:50%;background:currentColor;box-shadow:0 0 0 3px rgba(191,227,205,.2);}
+.pf-status.off{color:rgba(246,242,234,.55);}
+.pf-status.off i{box-shadow:0 0 0 3px rgba(255,255,255,.12);}
+
+/* ---------- request / job rows ---------- */
+.rowcard{
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--r-md);
+  padding:14px 16px; margin-bottom:10px; box-shadow:0 1px 2px rgba(18,22,26,.03);
+}
+.rowtop{display:flex; align-items:center; gap:12px;}
+.rowtop .avatar{width:40px; height:40px; flex:0 0 40px; border-radius:12px; font-size:16px;}
+.rowttl{font-size:14.5px; font-weight:600; letter-spacing:-.01em;}
+.rowsub{font-size:12.5px; color:var(--muted); margin-top:2px;}
+.rowrate{margin-left:auto; text-align:right; font-size:16px; font-weight:600; font-variant-numeric:tabular-nums;}
+.rowrate span{display:block; font-size:9.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); font-weight:700;}
+.rowacts{display:flex; gap:9px; margin-top:13px;}
+.rowacts .btn{height:40px; border-radius:11px; font-size:13px;}
+
+/* ---------- form ---------- */
+.field{margin-bottom:22px;}
+.field > label,
+.flabel{
+  display:block; font-size:10.5px; letter-spacing:.15em; text-transform:uppercase;
+  color:var(--muted); font-weight:700; margin:0 0 10px;
+}
+.inputrow{display:flex; gap:9px;}
+input[type=text]{
+  flex:1; width:100%; height:54px; border-radius:14px; border:1px solid var(--line-2);
+  background:var(--surface); padding:0 16px; font-family:inherit;
+  font-size:16px; font-weight:500; color:var(--ink);
+  transition:border-color .18s, box-shadow .18s;
+}
+input[type=text]::placeholder{color:#B6B9BE; font-weight:400;}
+input[type=text]:focus{outline:none; border-color:var(--green); box-shadow:0 0 0 4px rgba(14,92,63,.09);}
+
+.opts{display:grid; grid-template-columns:1fr 1fr; gap:9px;}
+.opt{
+  height:50px; border-radius:13px; border:1px solid var(--line-2); background:var(--surface);
+  font-size:13.5px; font-weight:550; color:var(--ink-2); cursor:pointer;
+  padding:0 12px; text-align:center; transition:.18s;
+}
+.opt:active{transform:scale(.97);}
+.opt.on{background:var(--ink); border-color:var(--ink); color:#F6F3ED;}
+
+.stepper{display:flex; align-items:center; gap:10px; background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:9px;}
+.stepbtn{
+  width:52px; height:52px; flex:0 0 52px; border-radius:13px; border:1px solid var(--line);
+  background:var(--bg); color:var(--ink); display:grid; place-items:center; cursor:pointer;
+  transition:.16s;
+}
+.stepbtn:active{background:#EDEAE4; transform:scale(.95);}
+.stepval{flex:1; text-align:center; font-size:24px; font-weight:600; font-variant-numeric:tabular-nums; letter-spacing:-.02em;}
+.stepval small{display:block; font-size:9.5px; letter-spacing:.13em; text-transform:uppercase; color:var(--muted); font-weight:700; margin-top:1px;}
+
+.phonebtn{
+  width:100%; height:56px; border-radius:14px; border:1px solid var(--line-2); background:var(--surface);
+  display:flex; align-items:center; justify-content:center; gap:10px; cursor:pointer;
+  font-size:19px; font-weight:600; letter-spacing:.14em; color:var(--ink); font-variant-numeric:tabular-nums;
+}
+.phonebtn.empty{color:#B6B9BE; letter-spacing:.1em; font-size:15px;}
+
+.fineprint{font-size:12px; line-height:1.5; color:var(--muted); margin:12px 2px 0; text-align:center;}
+
+/* ============================================================
+   Bottom tab bar
+   ============================================================ */
+.tabbar{
+  position:fixed; bottom:0; left:50%; transform:translateX(-50%);
+  width:100%; max-width:1120px; z-index:70;
+  display:flex; gap:4px; padding:8px 14px calc(8px + env(safe-area-inset-bottom));
+  background:rgba(247,245,241,.88);
+  backdrop-filter:saturate(180%) blur(18px);
+  -webkit-backdrop-filter:saturate(180%) blur(18px);
+  border-top:1px solid var(--line);
+}
+.tab{
+  flex:1; border:0; background:none; cursor:pointer; padding:7px 0 5px;
+  display:flex; flex-direction:column; align-items:center; gap:4px;
+  font-size:9.5px; letter-spacing:.1em; text-transform:uppercase; font-weight:700;
+  color:var(--muted); transition:color .18s;
+}
+.tab.on{color:var(--green);}
+.tab-label{position:relative}.tab-badge{position:absolute;top:-7px;right:-20px;min-width:17px;height:17px;padding:0 5px;border-radius:99px;background:#B64B3E;color:#fff;font:700 10px/17px var(--sans);letter-spacing:0;text-align:center}
+.request-card{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:15px 19px;border-top:1px solid var(--line)}.request-card:first-child{border-top:0}.request-main{display:flex;align-items:center;gap:11px;min-width:0}.request-avatar{width:39px;height:39px;border-radius:13px;display:grid;place-items:center;background:var(--green-soft);color:var(--green);font:18px var(--serif);flex:0 0 39px}.request-main strong{display:block;font-size:13px}.request-main small{display:block;color:var(--muted);font-size:11px;margin-top:3px}.request-actions{display:flex;align-items:center;gap:7px}.request-view{border:1px solid var(--line-2);background:#fff;border-radius:9px;padding:8px 11px;font-size:11px;font-weight:650;cursor:pointer}.request-status{font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#976A30}.request-status.accepted{color:var(--green)}.request-status.declined{color:#A54A3F}.request-detail{padding:6px 6px 16px}.request-detail h2{font:400 25px/1.15 var(--serif);margin:5px 0 3px}.request-detail .detail-sub{color:var(--muted);font-size:12px;margin:0 0 19px}.request-detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:18px}.request-detail-item{padding:12px;background:#F7F5F1;border-radius:11px}.request-detail-item span{display:block;color:var(--muted);font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}.request-detail-item b{display:block;font-size:12px;margin-top:5px;overflow-wrap:anywhere}.request-detail-actions{display:flex;gap:9px}.request-detail-actions .btn{height:45px;border-radius:12px;font-size:13px}
+
+/* ============================================================
+   Sheets
+   ============================================================ */
+.backdrop{
+  position:fixed; inset:0; z-index:90; background:rgba(18,22,26,.34);
+  backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px);
+  opacity:0; pointer-events:none; transition:opacity .28s;
+}
+.backdrop.show{opacity:1; pointer-events:auto;}
+
+.sheet{
+  position:fixed; left:50%; bottom:0; z-index:95;
+  width:100%; max-width:480px; transform:translate(-50%,102%);
+  background:var(--surface); border-radius:26px 26px 0 0;
+  padding:10px 22px calc(24px + env(safe-area-inset-bottom));
+  max-height:90dvh; overflow-y:auto; overscroll-behavior:contain;
+  box-shadow:0 -20px 60px -30px rgba(18,22,26,.5);
+  transition:transform .4s cubic-bezier(.22,1,.28,1);
+}
+.sheet.show{transform:translate(-50%,0);}
+.sheet#kpSheet{z-index:100;}
+.grab{width:38px; height:4px; border-radius:99px; background:var(--line-2); margin:0 auto 20px;}
+
+.sheet-head{display:flex; align-items:center; gap:14px; margin-bottom:20px;}
+.sheet-head .avatar{width:56px; height:56px; flex:0 0 56px; border-radius:17px; font-size:23px;}
+.sh-name{font-family:var(--serif); font-weight:400; font-size:24px; letter-spacing:-.02em; margin:0;}
+.sh-meta{font-size:13px; color:var(--muted); margin:3px 0 0;}
+
+.kv{border:1px solid var(--line); border-radius:16px; overflow:hidden; margin-bottom:20px;}
+.kvrow{display:flex; align-items:center; justify-content:space-between; gap:14px; padding:13px 16px; font-size:13.5px;}
+.kvrow + .kvrow{border-top:1px solid var(--line);}
+.kvrow span{color:var(--muted);}
+.kvrow b{font-weight:600; font-variant-numeric:tabular-nums; letter-spacing:-.01em;}
+.kvrow b.ok{color:var(--green);}
+
+.success{text-align:center; padding:12px 0 4px;}
+.success .tick{
+  width:64px; height:64px; border-radius:50%; margin:0 auto 18px;
+  background:var(--green-soft); color:var(--green); display:grid; place-items:center;
+  animation:pop .45s cubic-bezier(.2,1.4,.4,1);
+}
+@keyframes pop{from{transform:scale(.5); opacity:0;} to{transform:scale(1); opacity:1;}}
+.success h3{font-family:var(--serif); font-weight:400; font-size:23px; letter-spacing:-.02em; margin:0;}
+.success p{font-size:13.5px; color:var(--ink-2); line-height:1.55; margin:10px 0 22px;}
+
+/* ---------- keypad ---------- */
+.kp-display{
+  font-size:32px; font-weight:600; text-align:center; letter-spacing:.2em;
+  font-variant-numeric:tabular-nums; min-height:48px; color:var(--ink);
+  margin-bottom:6px;
+}
+.kp-display.empty{color:#C9CCD1; letter-spacing:.1em; font-size:22px;}
+.kp-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:9px; margin:14px 0 16px;}
+.kp-grid button{
+  height:60px; border-radius:14px; border:1px solid var(--line); background:var(--bg);
+  font-size:22px; font-weight:550; color:var(--ink); cursor:pointer;
+  font-variant-numeric:tabular-nums; transition:.14s;
+}
+.kp-grid button:active{background:#EAE7E1; transform:scale(.96);}
+.kp-grid button.kp-del{background:#FBEEEC; color:#A6412F;}
+.kp-grid button.kp-ok{background:var(--green-soft); color:var(--green);}
+
+/* ============================================================
+   Toast
+   ============================================================ */
+#toast{
+  position:fixed; left:50%; bottom:112px; z-index:200;
+  transform:translate(-50%,14px); opacity:0; pointer-events:none;
+  background:#12161A; color:#F6F3ED; padding:12px 20px; border-radius:12px;
+  font-size:13.5px; font-weight:550; letter-spacing:-.005em; max-width:86%; text-align:center;
+  box-shadow:0 18px 40px -18px rgba(18,22,26,.7);
+  transition:opacity .24s, transform .24s;
+}
+#toast.show{opacity:1; transform:translate(-50%,0);}
+
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.01ms !important; transition-duration:.01ms !important;}
+}
+.admin-wrap{padding:22px 0 32px}.admin-hero{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin:8px 0 22px}.admin-hero h1{font:400 34px/1.05 var(--serif);margin:5px 0}.admin-hero p{margin:0;color:var(--muted);font-size:13px}.admin-hero .btn{width:auto;height:42px;padding:0 17px;border-radius:12px;font-size:13px}.admin-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:0 0 22px}.admin-kpi{padding:17px 18px;background:#fff;border:1px solid var(--line);border-radius:17px;box-shadow:var(--sh)}.admin-kpi span{display:block;color:var(--muted);font-size:11px;font-weight:650;letter-spacing:.09em;text-transform:uppercase}.admin-kpi b{display:block;font:400 30px/1.15 var(--serif);margin-top:8px}.admin-kpi small{display:block;color:var(--green);font-size:11px;margin-top:4px}.admin-panel{background:#fff;border:1px solid var(--line);border-radius:19px;overflow:hidden;margin:0 0 17px;box-shadow:var(--sh)}.admin-panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 20px;border-bottom:1px solid var(--line)}.admin-panel-head h2{margin:0;font-size:15px}.admin-panel-head p{margin:3px 0 0;color:var(--muted);font-size:12px}.admin-controls{display:flex;align-items:center;gap:8px}.admin-controls input,.admin-controls select,.admin-select{height:36px;padding:0 11px;border:1px solid var(--line-2);border-radius:9px;background:white;color:var(--ink);font:inherit;font-size:12px}.admin-table-wrap{overflow:auto}.admin-table{width:100%;border-collapse:collapse;min-width:650px}.admin-table th{text-align:left;padding:11px 18px;color:var(--muted);font-size:10px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;background:#FAFAF8}.admin-table td{padding:13px 18px;border-top:1px solid var(--line);font-size:12px;white-space:nowrap}.admin-table td:first-child{font-weight:650}.admin-table tr:hover td{background:#FCFBF8}.admin-person{display:flex;align-items:center;gap:10px}.admin-person .avatar{width:34px;height:34px;font-size:15px;border-radius:11px}.admin-status{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border-radius:999px;font-size:10px;font-weight:650;background:var(--green-soft);color:var(--green)}.admin-status.busy{background:#F4EEE4;color:#8A6533}.admin-status::before{content:'';width:5px;height:5px;border-radius:50%;background:currentColor}.admin-action{border:1px solid var(--line-2);background:white;border-radius:8px;padding:6px 9px;font-size:11px;cursor:pointer;color:var(--ink-2)}.admin-action:hover{background:#F7F5F1}.admin-action.danger{color:#A54A3F}.admin-jobrow{display:grid;grid-template-columns:1fr 130px 145px 90px 100px;align-items:center;gap:12px;padding:14px 20px;border-top:1px solid var(--line);font-size:12px}.admin-jobrow:first-of-type{border-top:0}.admin-jobrow strong{display:block;font-size:13px}.admin-jobrow small{color:var(--muted)}.admin-dispatch{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;padding:16px 20px;border-top:1px solid var(--line)}.admin-dispatch select{height:42px;min-width:0;border:1px solid var(--line-2);border-radius:10px;padding:0 11px;background:white;font:inherit;font-size:12px}.admin-dispatch .btn{height:42px;width:auto;padding:0 16px;border-radius:10px;font-size:12px}.admin-note{font-size:11px;color:var(--muted);padding:0 20px 14px}.admin-empty{padding:22px;color:var(--muted);font-size:13px}.api-pill{font-size:10px;color:var(--muted);display:inline-flex;align-items:center;gap:6px}.api-pill i{width:6px;height:6px;background:#CE9A49;border-radius:50%}.api-pill.live i{background:#28875B}
+@media(min-width:700px){main{padding:0 34px}.topbar{padding-left:34px;padding-right:34px}.hero{padding-top:55px}.roles{grid-template-columns:1fr 1fr}.display{font-size:48px;max-width:700px}.lede{max-width:48ch}.stats{max-width:600px}.tabbar{position:sticky;left:auto;transform:none;bottom:0}.screen#s-admin.active{display:block}.admin-wrap{padding-top:26px}}
+@media(max-width:620px){.admin-kpis{grid-template-columns:repeat(2,1fr);gap:9px}.admin-kpi{padding:13px}.admin-kpi b{font-size:25px}.admin-hero{align-items:flex-start;flex-direction:column}.admin-hero .btn{width:100%}.admin-panel-head{align-items:flex-start;flex-direction:column}.admin-controls{width:100%}.admin-controls input{flex:1;min-width:0}.admin-dispatch{grid-template-columns:1fr}.admin-dispatch .btn{width:100%}.admin-jobrow{grid-template-columns:1fr auto;gap:5px}.admin-jobrow>*:nth-child(2),.admin-jobrow>*:nth-child(3){grid-column:1}.admin-jobrow>*:nth-child(4),.admin-jobrow>*:nth-child(5){grid-column:2;grid-row:1 / span 2}.admin-jobrow>*:nth-child(5){grid-row:3}}
+.request-form{padding:4px 4px 16px}.request-form h2{font:400 25px/1.15 var(--serif);margin:4px 0 6px}.request-form>p{font-size:12px;color:var(--muted);margin:0 0 17px}.request-form label{display:block;margin:12px 0 6px;color:var(--ink-2);font-size:11px;font-weight:700}.request-form input,.request-form textarea{width:100%;border:1px solid var(--line-2);border-radius:11px;padding:12px;background:#fff;color:var(--ink);font:inherit;font-size:13px}.request-form textarea{min-height:74px;resize:vertical}.request-form .btn{height:47px;border-radius:12px;margin-top:16px}
+</style>
+</head>
+<body>
+
+<div class="app" id="app">
+
+  <!-- ================= TOP BAR ================= -->
+  <header class="topbar" id="topbar">
+    <button class="brand" onclick="go('s-home')">
+      <span class="brand-dot"></span>
+      <span class="brand-name">Kaam<em>काम</em></span>
+    </button>
+    <button class="iconbtn" id="soundBtn" onclick="toggleSound()" aria-label="Sound"></button>
+    <div class="seg" id="langSeg">
+      <button data-lang="hi" onclick="setLang('hi')">हिं</button>
+      <button data-lang="en" onclick="setLang('en')">EN</button>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- ================= HOME ================= -->
+    <section id="s-home" class="screen active">
+      <div class="hero">
+        <p class="eyebrow" data-t="eyebrow">Local hiring · Daily work</p>
+        <h1 class="display" data-t-html="heroTitle">Good hands,<br>right around<br>the <em>corner</em>.</h1>
+        <p class="lede" data-t="heroSub">Hire a mason, plumber or carpenter for today — or find your next day's work.</p>
+      </div>
+
+      <div class="roles">
+        <button class="rolecard primary" onclick="go('s-employer')">
+          <span class="ricon" id="icHire"></span>
+          <span class="rtext">
+            <strong data-t="iNeedWorkers">I need workers</strong>
+            <small data-t="iNeedWorkersSub">Hire for your home or site</small>
+          </span>
+          <span class="rarrow" id="icArrowA"></span>
+        </button>
+
+        <button class="rolecard" onclick="go('s-worker')">
+          <span class="ricon" id="icWork"></span>
+          <span class="rtext">
+            <strong data-t="iNeedWork">I need work</strong>
+            <small data-t="iNeedWorkSub">Set up your worker profile</small>
+          </span>
+          <span class="rarrow" id="icArrowB"></span>
+        </button>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><b id="stTrades">12</b><span data-t="trades">Trades</span></div>
+        <div class="stat"><b id="stAvail">9</b><span data-t="availableNow">Available</span></div>
+        <div class="stat"><b id="stAreas">6</b><span data-t="areas">Areas</span></div>
+      </div>
+    </section>
+
+    <!-- ================= EMPLOYER ================= -->
+    <section id="s-employer" class="screen">
+      <div class="pagehead">
+        <button class="iconbtn" onclick="go('s-home')" id="backEmp"></button>
+        <div style="flex:1">
+          <h1 data-t="hireTitle">Hire today</h1>
+          <p data-t="hireSub">Pick a trade, then choose your worker.</p>
+        </div>
+      </div>
+
+      <div class="chips" id="tradeChips"></div>
+
+      <div class="toolrow">
+        <span class="countlabel"><b id="resCount">0</b> <span data-t="availableNear">available near you</span></span>
+        <label class="switchrow">
+          <span data-t="onlyAvail">Available only</span>
+          <span class="switch">
+            <input type="checkbox" id="availToggle" onchange="toggleAvail(this.checked)">
+            <span></span>
+          </span>
+        </label>
+      </div>
+
+      <div id="empList"></div>
+
+      <div class="promo" style="margin-top:20px">
+        <h3 data-t="promoTitle">Can't find the right trade?</h3>
+        <p data-t="promoText">Post the work and let available workers come to you.</p>
+        <button class="btn btn-ghost btn-sm" onclick="go('s-postjob')" data-t="postJob">Post a job</button>
+      </div>
+    </section>
+
+    <!-- ================= WORKER ================= -->
+    <section id="s-worker" class="screen">
+      <div class="pagehead">
+        <button class="iconbtn" onclick="go('s-home')" id="backWrk"></button>
+        <div style="flex:1">
+          <h1 data-t="workerTitle">Your work</h1>
+          <p data-t="workerSub">Keep your profile current to get hired.</p>
+        </div>
+      </div>
+
+      <div id="myProfileBox"></div>
+
+      <div class="sechead" id="reqHead" style="display:none">
+        <h2 data-t="requestsForYou">Requests for you</h2>
+      </div>
+      <div id="reqList"></div>
+
+      <div class="sechead"><h2 data-t="openWork">Open work nearby</h2></div>
+      <div id="jobList"></div>
+    </section>
+
+    <!-- ================= ADD WORKER ================= -->
+    <section id="s-addworker" class="screen">
+      <div class="pagehead">
+        <button class="iconbtn" onclick="go('s-worker')" id="backAdd"></button>
+        <div style="flex:1">
+          <h1 data-t="profileTitle">Your profile</h1>
+          <p data-t="profileSub">Takes one minute. Edit it any time.</p>
+        </div>
+      </div>
+
+      <div class="field">
+        <label data-t="nameLabel">Name</label>
+        <div class="inputrow">
+          <input type="text" id="wName" autocomplete="off" data-t-ph="namePh" placeholder="e.g. Ramlal">
+          <button class="iconbtn" style="width:54px;height:54px;flex:0 0 54px;border-radius:14px" id="micBtn" onclick="voiceName()"></button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label data-t="tradeLabel">Your trade</label>
+        <div class="opts" id="addSkills"></div>
+      </div>
+
+      <div class="field">
+        <label data-t="rateLabel">Daily rate</label>
+        <div class="stepper">
+          <button class="stepbtn" onclick="bumpRate(-50)" id="minusA"></button>
+          <div class="stepval"><span id="rateVal">600</span><small data-t="perDay">Per day</small></div>
+          <button class="stepbtn" onclick="bumpRate(50)" id="plusA"></button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label data-t="areaLabel">Your area</label>
+        <div class="opts" id="areaGrid"></div>
+      </div>
+
+      <div class="field">
+        <label data-t="phoneLabel">Mobile number</label>
+        <button class="phonebtn empty" id="phoneBtn" onclick="pickPhone()">
+          <span id="phoneVal" data-t="phoneEmpty">Add number</span>
+        </button>
+      </div>
+
+      <button class="btn btn-primary" onclick="publishWorker()" data-t="publish">Publish profile</button>
+      <p class="fineprint" data-t="publishHint">Your number is shared only after you accept a request.</p>
+    </section>
+
+    <!-- ================= POST JOB ================= -->
+    <section id="s-postjob" class="screen">
+      <div class="pagehead">
+        <button class="iconbtn" onclick="go('s-employer')" id="backJob"></button>
+        <div style="flex:1">
+          <h1 data-t="postJobTitle">Post a job</h1>
+          <p data-t="postJobSub">Workers nearby will see it instantly.</p>
+        </div>
+      </div>
+
+      <div class="field">
+        <label data-t="tradeLabel">Trade</label>
+        <div class="opts" id="jobSkills"></div>
+      </div>
+
+      <div class="field">
+        <label data-t="howMany">How many workers</label>
+        <div class="stepper">
+          <button class="stepbtn" onclick="bumpCount(-1)" id="minusB"></button>
+          <div class="stepval"><span id="countVal">1</span><small data-t="workers">Workers</small></div>
+          <button class="stepbtn" onclick="bumpCount(1)" id="plusB"></button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label data-t="wageLabel">Daily wage per worker</label>
+        <div class="stepper">
+          <button class="stepbtn" onclick="bumpJobRate(-50)" id="minusC"></button>
+          <div class="stepval"><span id="jobRateVal">600</span><small data-t="perDay">Per day</small></div>
+          <button class="stepbtn" onclick="bumpJobRate(50)" id="plusC"></button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label data-t="areaLabel">Area</label>
+        <div class="opts" id="jobAreaGrid"></div>
+      </div>
+
+      <div class="field">
+        <label data-t="phoneLabel">Mobile number</label>
+        <button class="phonebtn empty" id="jobPhoneBtn" onclick="pickJobPhone()">
+          <span id="jobPhoneVal" data-t="phoneEmpty">Add number</span>
+        </button>
+      </div>
+
+      <button class="btn btn-primary" onclick="publishJob()" data-t="postJobBtn">Post job</button>
+    </section>
+
+    <section id="s-admin" class="screen">
+      <div class="admin-wrap">
+        <div class="admin-hero"><div><p class="eyebrow">KAAM · OPERATIONS</p><h1>Workforce overview</h1><p>Manage people, open roles, and daily assignments in one place.</p></div><button class="btn btn-primary" onclick="go('s-postjob')"><span id="icAdminPlus"></span> Create a job</button></div>
+        <div class="admin-kpis" id="adminKpis"></div>
+        <div class="admin-panel"><div class="admin-panel-head"><div><h2>Hiring requests <span id="adminPendingCount" class="request-status"></span></h2><p>New worker requests appear here with their full details.</p></div><button class="admin-action" onclick="renderAdmin()">Refresh inbox</button></div><div id="adminRequests"></div></div>
+        <div class="admin-panel"><div class="admin-panel-head"><div><h2>Worker directory</h2><p>Availability and workforce records</p></div><div class="admin-controls"><input id="adminSearch" placeholder="Search people or skills" oninput="renderAdmin()"><select id="adminAvailability" onchange="renderAdmin()"><option value="all">Everyone</option><option value="available">Available</option><option value="busy">Assigned</option></select><span id="apiStatus" class="api-pill"><i></i>Connecting</span></div></div><div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Worker</th><th>Trade</th><th>Area</th><th>Daily rate</th><th>Status</th><th>Actions</th></tr></thead><tbody id="adminWorkers"></tbody></table></div></div>
+        <div class="admin-panel"><div class="admin-panel-head"><div><h2>Open jobs</h2><p>Posted work and staffing progress</p></div><button class="admin-action" onclick="go('s-employer')">Browse worker directory →</button></div><div id="adminJobs"></div></div>
+        <div class="admin-panel"><div class="admin-panel-head"><div><h2>Assign a worker</h2><p>Dispatch someone to an open job and keep a record.</p></div></div><div class="admin-dispatch"><select id="dispatchJob" aria-label="Select job"></select><select id="dispatchWorker" aria-label="Select available worker"></select><button class="btn btn-primary" onclick="dispatchWorker()">Assign worker</button></div><p class="admin-note" id="dispatchNote">Assignments are recorded as hiring requests and the selected worker is marked busy.</p></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ================= TAB BAR ================= -->
+  <nav class="tabbar">
+    <button class="tab on" id="tabHome" onclick="go('s-home')">
+      <span id="icTabHome"></span><span data-t="tabHome">Home</span>
+    </button>
+    <button class="tab" id="tabHire" onclick="go('s-employer')">
+      <span id="icTabHire"></span><span data-t="tabHire">Hire</span>
+    </button>
+    <button class="tab" id="tabWork" onclick="go('s-worker')">
+      <span id="icTabWork"></span><span data-t="tabWork">Work</span>
+    </button>
+    <button class="tab" id="tabAdmin" onclick="go('s-admin')"><span id="icTabAdmin"></span><span class="tab-label">Manage<span id="adminBadge" class="tab-badge" hidden>0</span></span></button>
+  </nav>
+</div>
+
+<!-- ================= OVERLAYS ================= -->
+<div class="backdrop" id="backdrop" onclick="hideAll()"></div>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true">
+  <div class="grab"></div>
+  <div id="sheetBody"></div>
+</div>
+
+<div class="sheet" id="kpSheet" role="dialog" aria-modal="true">
+  <div class="grab"></div>
+  <p class="eyebrow" style="text-align:center;margin-bottom:8px" id="kpTitle">Mobile number</p>
+  <div class="kp-display empty" id="kpDisplay">— — — —</div>
+  <div class="kp-grid" id="kpGrid"></div>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ============================================================
+   1. ICONS
+   ============================================================ */
+const ICONS = {
+  hire:   '<path d="M3 8.5h18M8 8.5V6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2.5"/><rect x="3" y="8.5" width="18" height="11.5" rx="2.5"/>',
+  work:   '<circle cx="12" cy="8" r="3.4"/><path d="M4.8 20c0-3.5 3.2-6 7.2-6s7.2 2.5 7.2 6"/>',
+  arrow:  '<path d="M9 5.5l6.5 6.5L9 18.5"/>',
+  back:   '<path d="M14.5 5.5L8 12l6.5 6.5"/>',
+  check:  '<path d="M4.5 12.5l5 5 10-10.5"/>',
+  close:  '<path d="M6 6l12 12M18 6L6 18"/>',
+  mic:    '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.6 11a6.4 6.4 0 0 0 12.8 0M12 17.4V21"/>',
+  vol:    '<path d="M4 9.5h3.4L13 5.2v13.6L7.4 14.5H4z"/><path d="M16.6 8.6a5 5 0 0 1 0 6.8"/>',
+  volOff: '<path d="M4 9.5h3.4L13 5.2v13.6L7.4 14.5H4z"/><path d="M16.8 9.6l4 4.8M20.8 9.6l-4 4.8"/>',
+  plus:   '<path d="M12 5v14M5 12h14"/>',
+  minus:  '<path d="M5 12h14"/>',
+  home:   '<path d="M4 10.6L12 4l8 6.6V19a1.4 1.4 0 0 1-1.4 1.4h-3.7v-5.6H9.1v5.6H5.4A1.4 1.4 0 0 1 4 19z"/>'
+};
+function svg(name, size=20, sw=1.7){
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none"
+    stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">${ICONS[name]||''}</svg>`;
+}
+
+/* ============================================================
+   2. DATA
+   ============================================================ */
+const AREAS = [
+  {id:'bazar',   hi:'मुख्य बाज़ार', en:'Main Market'},
+  {id:'bus',     hi:'बस स्टैंड',    en:'Bus Stand'},
+  {id:'station', hi:'स्टेशन रोड',   en:'Station Road'},
+  {id:'mohalla', hi:'नया मोहल्ला',  en:'New Colony'},
+  {id:'gaon',    hi:'पुराना गाँव',  en:'Old Village'},
+  {id:'chowk',   hi:'बाज़ार चौक',   en:'Market Chowk'}
+];
+
+const SKILLS = [
+  {id:'mistri',      hi:'मिस्त्री',      en:'Mason'},
+  {id:'labour',      hi:'मजदूर',         en:'Labour'},
+  {id:'carpenter',   hi:'बढ़ई',          en:'Carpenter'},
+  {id:'plumber',     hi:'प्लंबर',        en:'Plumber'},
+  {id:'electrician', hi:'बिजली मिस्त्री', en:'Electrician'},
+  {id:'painter',     hi:'पेंटर',         en:'Painter'},
+  {id:'tiles',       hi:'टाइल्स',        en:'Tiles'},
+  {id:'welder',      hi:'वेल्डर',        en:'Welder'},
+  {id:'helper',      hi:'हैल्पर',        en:'Helper'},
+  {id:'driver',      hi:'ड्राइवर',       en:'Driver'},
+  {id:'bamboo',      hi:'बांस का काम',   en:'Bamboo'},
+  {id:'borewell',    hi:'बोरिंग',        en:'Borewell'}
+];
+
+const SEED_WORKERS = [
+  {id:'w1',  name:'Ramlal',   skill:'mistri',      rate:800, area:'bazar',   phone:'9876543210', available:true},
+  {id:'w2',  name:'Suresh',   skill:'labour',      rate:500, area:'bus',     phone:'9876543211', available:true},
+  {id:'w3',  name:'Mohan',    skill:'carpenter',   rate:900, area:'mohalla', phone:'9876543212', available:true},
+  {id:'w4',  name:'Ashok',    skill:'plumber',     rate:700, area:'station', phone:'9876543213', available:false},
+  {id:'w5',  name:'Vijay',    skill:'electrician', rate:750, area:'gaon',    phone:'9876543214', available:true},
+  {id:'w6',  name:'Kamlesh',  skill:'painter',     rate:650, area:'chowk',   phone:'9876543215', available:true},
+  {id:'w7',  name:'Dinesh',   skill:'mistri',      rate:850, area:'mohalla', phone:'9876543216', available:true},
+  {id:'w8',  name:'Raju',     skill:'helper',      rate:450, area:'bus',     phone:'9876543217', available:true},
+  {id:'w9',  name:'Firoz',    skill:'tiles',       rate:950, area:'station', phone:'9876543218', available:true},
+  {id:'w10', name:'Bunty',    skill:'welder',      rate:800, area:'bazar',   phone:'9876543219', available:false}
+];
+
+const SEED_JOBS = [
+  {id:'j1', skill:'mistri', count:3, rate:850, area:'mohalla', phone:'9876500001'},
+  {id:'j2', skill:'labour', count:5, rate:550, area:'chowk',   phone:'9876500002'}
+];
+
+/* ============================================================
+   3. DICTIONARY
+   ============================================================ */
+const T = {
+  hi:{
+    eyebrow:'स्थानीय भर्ती · रोज़ का काम',
+    heroTitle:'अच्छे हाथ,<br>आपके <em>आस-पास</em>.',
+    heroSub:'आज के लिए मिस्त्री, प्लंबर या बढ़ई चुनें — या अपने अगले दिन का काम पाएँ।',
+    iNeedWorkers:'मुझे मजदूर चाहिए', iNeedWorkersSub:'घर या साइट के लिए',
+    iNeedWork:'मुझे काम चाहिए', iNeedWorkSub:'अपनी वर्कर प्रोफाइल बनाएँ',
+    trades:'काम', availableNow:'खाली', areas:'इलाके',
+    hireTitle:'आज काम पर रखें', hireSub:'काम चुनें, फिर मजदूर चुनें।',
+    availableNear:'मजदूर उपलब्ध', onlyAvail:'सिर्फ़ खाली',
+    allTrades:'सब', select:'चुनें', perDay:'रोज़', dayRate:'दिहाड़ी',
+    promoTitle:'सही कारीगर नहीं मिला?', promoText:'काम डाल दें — मजदूर आपके पास आएंगे।', postJob:'काम डालो',
+    workerTitle:'आपका काम', workerSub:'प्रोफाइल अपडेट रखें, काम मिलता रहेगा।',
+    requestsForYou:'आपके लिए रिक्वेस्ट', openWork:'आस-पास के काम',
+    noProfile:'अभी प्रोफाइल नहीं बनी है।', createProfile:'प्रोफाइल बनाएँ', editProfile:'बदलें',
+    availableToday:'आज खाली', busyToday:'आज व्यस्त',
+    noRequests:'अभी कोई रिक्वेस्ट नहीं आई।', noJobs:'अभी कोई काम नहीं डाला गया।',
+    noWorkers:'इस चुनाव में कोई मजदूर नहीं मिला।',
+    accept:'स्वीकार', decline:'मना करें', accepted:'स्वीकार किया', declined:'मना किया',
+    profileTitle:'आपकी प्रोफाइल', profileSub:'एक मिनट लगेगा। कभी भी बदल सकते हैं।',
+    nameLabel:'नाम', namePh:'जैसे: रामलाल', tradeLabel:'आपका काम',
+    rateLabel:'एक दिन का रेट', areaLabel:'इलाका', phoneLabel:'मोबाइल नंबर',
+    phoneEmpty:'नंबर जोड़ें', publish:'प्रोफाइल पब्लिश करें',
+    publishHint:'रिक्वेस्ट स्वीकार करने के बाद ही नंबर साझा होता है।',
+    postJobTitle:'काम डालें', postJobSub:'आस-पास के मजदूर तुरंत देखेंगे।',
+    howMany:'कितने मजदूर', workers:'मजदूर', wageLabel:'एक मजदूर की दिहाड़ी', postJobBtn:'काम पोस्ट करें',
+    tabHome:'होम', tabHire:'हायर', tabWork:'काम',
+    sendRequest:'रिक्वेस्ट भेजें', done:'ठीक है', halfDay:'आधा दिन', contact:'संपर्क',
+    requestSent:'रिक्वेस्ट भेज दी गई', requestSentSub:'मजदूर को सूचना चली गई है। स्वीकार होने पर नंबर साझा होगा।',
+    fineprint:'रिक्वेस्ट सीधे मजदूर तक पहुँचती है। नंबर स्वीकार के बाद ही दिखता है।',
+    savedWorker:'प्रोफाइल तैयार है', savedJob:'काम पोस्ट हो गया',
+    needTrade:'पहले काम चुनें', needArea:'पहले इलाका चुनें', needPhone:'पहले मोबाइल नंबर डालें',
+    kpTitle:'मोबाइल नंबर', fullNumber:'पूरा 10 अंकों का नंबर डालें',
+    micNo:'माइक नहीं चल रहा — नाम टाइप कर लें', listening:'बोलिए…',
+    request:'रिक्वेस्ट'
+  },
+  en:{
+    eyebrow:'Local hiring · Daily work',
+    heroTitle:'Good hands,<br>right around<br>the <em>corner</em>.',
+    heroSub:"Hire a mason, plumber or carpenter for today — or find your next day's work.",
+    iNeedWorkers:'I need workers', iNeedWorkersSub:'Hire for your home or site',
+    iNeedWork:'I need work', iNeedWorkSub:'Set up your worker profile',
+    trades:'Trades', availableNow:'Available', areas:'Areas',
+    hireTitle:'Hire today', hireSub:'Pick a trade, then choose your worker.',
+    availableNear:'available near you', onlyAvail:'Available only',
+    allTrades:'All', select:'Select', perDay:'Per day', dayRate:'Day rate',
+    promoTitle:"Can't find the right trade?", promoText:'Post the work and let available workers come to you.', postJob:'Post a job',
+    workerTitle:'Your work', workerSub:'Keep your profile current to get hired.',
+    requestsForYou:'Requests for you', openWork:'Open work nearby',
+    noProfile:'No profile yet.', createProfile:'Create profile', editProfile:'Edit',
+    availableToday:'Available today', busyToday:'Busy today',
+    noRequests:'No requests yet.', noJobs:'No jobs posted yet.',
+    noWorkers:'No worker matches this selection.',
+    accept:'Accept', decline:'Decline', accepted:'Accepted', declined:'Declined',
+    profileTitle:'Your profile', profileSub:'Takes one minute. Edit it any time.',
+    nameLabel:'Name', namePh:'e.g. Ramlal', tradeLabel:'Your trade',
+    rateLabel:'Daily rate', areaLabel:'Area', phoneLabel:'Mobile number',
+    phoneEmpty:'Add number', publish:'Publish profile',
+    publishHint:'Your number is shared only after you accept a request.',
+    postJobTitle:'Post a job', postJobSub:'Workers nearby will see it instantly.',
+    howMany:'How many workers', workers:'Workers', wageLabel:'Daily wage per worker', postJobBtn:'Post job',
+    tabHome:'Home', tabHire:'Hire', tabWork:'Work',
+    sendRequest:'Send request', done:'Done', halfDay:'Half day', contact:'Contact',
+    requestSent:'Request sent', requestSentSub:'The worker has been notified. Their number is shared once they accept.',
+    fineprint:'Your request goes straight to the worker. Numbers are shared only after acceptance.',
+    savedWorker:'Profile is ready', savedJob:'Job posted',
+    needTrade:'Choose a trade first', needArea:'Choose an area first', needPhone:'Add a mobile number first',
+    kpTitle:'Mobile number', fullNumber:'Enter all 10 digits',
+    micNo:'Mic unavailable — type the name instead', listening:'Speak now…',
+    request:'Request'
+  }
+};
+
+/* ============================================================
+   4. STATE
+   ============================================================ */
+const load = (k, fb) => { try{ const v = JSON.parse(localStorage.getItem(k)); return v ?? fb; }catch(e){ return fb; } };
+
+const S = {
+  lang: localStorage.getItem('kw_lang') || 'en',
+  voice: localStorage.getItem('kw_voice') !== '0',
+  workers: load('kw_workers', SEED_WORKERS.slice()),
+  jobs: load('kw_jobs', SEED_JOBS.slice()),
+  requests: load('kw_requests', []),
+  me: load('kw_me', null),
+  filter: 'all',
+  onlyAvail: false,
+  draft: {skill:null, rate:600, area:null, phone:null},
+  jobDraft: {skill:null, count:1, rate:600, area:null, phone:null}
+};
+
+const t = k => (T[S.lang][k] !== undefined ? T[S.lang][k] : k);
+const skillById = id => SKILLS.find(s => s.id === id) || {id:'', hi:'—', en:'—'};
+const areaById  = id => AREAS.find(a => a.id === id) || {hi:'—', en:'—'};
+
+function save(){
+  localStorage.setItem('kw_workers', JSON.stringify(S.workers));
+  localStorage.setItem('kw_jobs', JSON.stringify(S.jobs));
+  localStorage.setItem('kw_requests', JSON.stringify(S.requests));
+  localStorage.setItem('kw_me', JSON.stringify(S.me));
+  localStorage.setItem('kw_lang', S.lang);
+  localStorage.setItem('kw_voice', S.voice ? '1' : '0');
+  if(location.protocol !== 'file:') fetch('/api/sync',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({workers:S.workers,jobs:S.jobs,requests:S.requests})}).then(r=>{if(!r.ok)throw Error();setApiState(true)}).catch(()=>setApiState(false));
+}
+
+/* tints for avatars — muted, editorial */
+const TINTS = [
+  {bg:'#E7EEE8', fg:'#2C4A38'},
+  {bg:'#F1EBE1', fg:'#6B5334'},
+  {bg:'#E7EBF0', fg:'#33475C'},
+  {bg:'#F2E9E7', fg:'#6E4A42'},
+  {bg:'#EBEEE4', fg:'#4A5537'},
+  {bg:'#EFEAF1', fg:'#54455C'}
+];
+function tintFor(skillId){
+  const i = SKILLS.findIndex(s => s.id === skillId);
+  return TINTS[(i < 0 ? 0 : i) % TINTS.length];
+}
+const mono = name => (name || '?').trim().charAt(0).toUpperCase();
+const maskPhone = p => p ? p.slice(0,2) + '••••••' + p.slice(-2) : '••••';
+
+/* ============================================================
+   5. VOICE
+   ============================================================ */
+function speak(text){
+  if(!S.voice || !('speechSynthesis' in window) || !text) return;
+  try{
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(String(text).replace(/<[^>]+>/g,' '));
+    u.lang = S.lang === 'hi' ? 'hi-IN' : 'en-IN';
+    u.rate = 0.9; u.pitch = 1;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+function toggleSound(){
+  S.voice = !S.voice; save(); paintSound();
+  if(S.voice) speak(S.lang === 'hi' ? 'आवाज़ चालू' : 'Sound on');
+}
+function paintSound(){
+  const b = document.getElementById('soundBtn');
+  b.innerHTML = svg(S.voice ? 'vol' : 'volOff', 18);
+  b.classList.toggle('on', S.voice);
+  b.setAttribute('aria-label', S.voice ? 'Sound on' : 'Sound off');
+}
+
+/* ============================================================
+   6. NAVIGATION
+   ============================================================ */
+function go(id){
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const el = document.getElementById(id);
+  if(el) el.classList.add('active');
+  window.scrollTo({top:0, behavior:'instant' in window ? 'instant' : 'auto'});
+
+  const map = {'s-home':'tabHome','s-employer':'tabHire','s-worker':'tabWork','s-addworker':'tabWork','s-postjob':'tabHire','s-admin':'tabAdmin'};
+  document.querySelectorAll('.tab').forEach(x => x.classList.remove('on'));
+  const active = map[id] && document.getElementById(map[id]);
+  if(active) active.classList.add('on');
+
+  if(id === 's-employer') renderEmployer();
+  if(id === 's-worker')   renderWorker();
+  if(id === 's-addworker') renderAddWorker();
+  if(id === 's-postjob')  renderPostJob();
+  if(id === 's-home')     renderHome();
+  if(id === 's-admin') renderAdmin();
+}
+
+/* ============================================================
+   7. LANGUAGE
+   ============================================================ */
+function setLang(l){
+  if(S.lang === l) return;
+  S.lang = l; save();
+  applyLang(); refreshAll();
+  speak(l === 'hi' ? 'भाषा हिंदी' : 'Language English');
+}
+function applyLang(){
+  document.documentElement.lang = S.lang;
+
+  document.querySelectorAll('[data-t]').forEach(el => { el.textContent = t(el.dataset.t); });
+  document.querySelectorAll('[data-t-html]').forEach(el => { el.innerHTML = t(el.dataset.tHtml); });
+  document.querySelectorAll('[data-t-ph]').forEach(el => { el.placeholder = t(el.dataset.tPh); });
+
+  document.querySelectorAll('#langSeg button').forEach(b => b.classList.toggle('on', b.dataset.lang === S.lang));
+
+  // static icons
+  document.getElementById('icHire').innerHTML = svg('hire', 22);
+  document.getElementById('icWork').innerHTML = svg('work', 22);
+  document.getElementById('icArrowA').innerHTML = svg('arrow', 18);
+  document.getElementById('icArrowB').innerHTML = svg('arrow', 18);
+  document.getElementById('backEmp').innerHTML = svg('back', 18);
+  document.getElementById('backWrk').innerHTML = svg('back', 18);
+  document.getElementById('backAdd').innerHTML = svg('back', 18);
+  document.getElementById('backJob').innerHTML = svg('back', 18);
+  document.getElementById('micBtn').innerHTML = svg('mic', 19);
+  document.getElementById('minusA').innerHTML = svg('minus', 20);
+  document.getElementById('plusA').innerHTML  = svg('plus', 20);
+  document.getElementById('minusB').innerHTML = svg('minus', 20);
+  document.getElementById('plusB').innerHTML  = svg('plus', 20);
+  document.getElementById('minusC').innerHTML = svg('minus', 20);
+  document.getElementById('plusC').innerHTML  = svg('plus', 20);
+  document.getElementById('icTabHome').innerHTML = svg('home', 21, 1.6);
+  document.getElementById('icTabHire').innerHTML = svg('hire', 21, 1.6);
+  document.getElementById('icTabWork').innerHTML = svg('work', 21, 1.6);
+  document.getElementById('icTabAdmin').innerHTML = svg('hire', 21, 1.6);
+  document.getElementById('icAdminPlus').innerHTML = svg('plus', 17);
+
+  paintSound();
+}
+
+/* ============================================================
+   8. BUILDERS
+   ============================================================ */
+function chipsHTML(selected, includeAll, onPickName){
+  let out = '';
+  if(includeAll){
+    out += `<button class="chip ${selected==='all'?'on':''}" onclick="${onPickName}('all')">${t('allTrades')}</button>`;
+  }
+  out += SKILLS.map(s =>
+    `<button class="chip ${selected===s.id?'on':''}" onclick="${onPickName}('${s.id}')">${s[S.lang]}</button>`
+  ).join('');
+  return out;
+}
+
+function optsHTML(containerId, items, selected, onPickName, twoCol=true){
+  const box = document.getElementById(containerId);
+  box.innerHTML = items.map(it =>
+    `<button class="opt ${selected===it.id?'on':''}" onclick="${onPickName}('${it.id}')">${it[S.lang]}</button>`
+  ).join('');
+}
+
+/* ============================================================
+   9. HOME
+   ============================================================ */
+function renderHome(){
+  document.getElementById('stTrades').textContent = SKILLS.length;
+  document.getElementById('stAreas').textContent  = AREAS.length;
+  document.getElementById('stAvail').textContent  = S.workers.filter(w => w.available).length;
+}
+
+/* ============================================================
+   10. EMPLOYER
+   ============================================================ */
+function renderEmployer(){
+  document.getElementById('tradeChips').innerHTML = chipsHTML(S.filter, true, 'setFilter');
+
+  let list = S.workers.slice();
+  if(S.filter !== 'all') list = list.filter(w => w.skill === S.filter);
+  if(S.onlyAvail) list = list.filter(w => w.available);
+  list.sort((a,b) => (b.available - a.available) || (a.rate - b.rate));
+
+  document.getElementById('resCount').textContent = list.length;
+
+  const box = document.getElementById('empList');
+  if(!list.length){
+    box.innerHTML = `<div class="empty">${t('noWorkers')}</div>`;
+    return;
+  }
+
+  box.innerHTML = list.map(w => {
+    const s = skillById(w.skill), a = areaById(w.area), tint = tintFor(w.skill);
+    return `
+    <article class="wcard">
+      <div class="wtop">
+        <div class="avatar" style="background:${tint.bg};color:${tint.fg}">${mono(w.name)}</div>
+        <div class="who">
+          <h3>${w.name}</h3>
+          <p>${s[S.lang]} · ${a[S.lang]}</p>
+        </div>
+        <div class="price">
+          <b>₹${w.rate}</b>
+          <span>${t('perDay')}</span>
+        </div>
+      </div>
+      <div class="wfoot">
+        <span class="status ${w.available?'':'off'}"><i></i>${w.available ? t('availableToday') : t('busyToday')}</span>
+        <button class="btn-select" ${w.available?'':'disabled'} onclick="openWorker('${w.id}')">${t('select')}</button>
+      </div>
+    </article>`;
+  }).join('');
+}
+
+function setFilter(id){
+  S.filter = id;
+  renderEmployer();
+  speak(id === 'all' ? t('allTrades') : skillById(id)[S.lang]);
+}
+function toggleAvail(v){
+  S.onlyAvail = v;
+  renderEmployer();
+}
+
+/* ============================================================
+   11. WORKER SHEET
+   ============================================================ */
+function openWorker(id){
+  const w = S.workers.find(x => x.id === id);
+  if(!w) return;
+  const s = skillById(w.skill), a = areaById(w.area), tint = tintFor(w.skill);
+
+  document.getElementById('sheetBody').innerHTML = `
+    <div class="sheet-head">
+      <div class="avatar" style="background:${tint.bg};color:${tint.fg}">${mono(w.name)}</div>
+      <div>
+        <h2 class="sh-name">${w.name}</h2>
+        <p class="sh-meta">${s[S.lang]} · ${a[S.lang]}</p>
+      </div>
+    </div>
+
+    <div class="kv">
+      <div class="kvrow"><span>${t('dayRate')}</span><b>₹${w.rate}</b></div>
+      <div class="kvrow"><span>${t('halfDay')}</span><b>₹${Math.round(w.rate/2)}</b></div>
+      <div class="kvrow"><span>${t('availableNow')}</span><b class="ok">${t('availableToday')}</b></div>
+      <div class="kvrow"><span>${t('contact')}</span><b>${maskPhone(w.phone)}</b></div>
+    </div>
+
+    <button class="btn btn-primary" onclick="startRequest('${w.id}')">${t('sendRequest')}</button>
+    <p class="fineprint">${t('fineprint')}</p>
+  `;
+
+  showSheet('sheet');
+  speak(`${w.name}. ${s[S.lang]}. ${w.rate} ${S.lang==='hi'?'रुपये प्रति दिन':'rupees per day'}`);
+}
+
+function sendRequest(id){
+  const w = S.workers.find(x => x.id === id);
+  if(!w) return;
+  const requesterName=document.getElementById('requesterName').value.trim(),requesterPhone=document.getElementById('requesterPhone').value.replace(/\D/g,'').slice(-10),jobNotes=document.getElementById('requestNotes').value.trim();
+  if(!requesterName){flash('Enter your name to send this request');return}
+  if(requesterPhone.length!==10){flash('Enter a valid 10 digit mobile number');return}
+
+  S.requests.unshift({
+    id: 'r' + Date.now(),
+    requesterName,
+    requesterPhone,
+    jobNotes,
+    workerId: w.id,
+    workerName: w.name,
+    workerPhone: w.phone,
+    skill: w.skill,
+    area: w.area,
+    rate: w.rate,
+    status: 'pending',
+    at: Date.now()
+  });
+  knownRequestIds.add(S.requests[0].id);
+  save();
+  updateRequestBadge();
+  if(document.getElementById('s-admin').classList.contains('active')) renderAdmin();
+
+  document.getElementById('sheetBody').innerHTML = `
+    <div class="success">
+      <div class="tick">${svg('check', 28, 2.2)}</div>
+      <h3>${t('requestSent')}</h3>
+      <p>${t('requestSentSub')}</p>
+      <button class="btn btn-primary" onclick="hideAll(); go('s-worker')">${t('done')}</button>
+    </div>
+  `;
+  speak(t('requestSent'));
+}
+
+function startRequest(id){const w=S.workers.find(x=>x.id===id);if(!w)return;document.getElementById('sheetBody').innerHTML=`<div class="request-form"><p class="eyebrow">HIRING REQUEST</p><h2>Where should the worker reach you?</h2><p>We’ll include your contact and job notes so the team can follow up.</p><label for="requesterName">Your name</label><input id="requesterName" autocomplete="name" maxlength="100" placeholder="Name"><label for="requesterPhone">Mobile number</label><input id="requesterPhone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="16" placeholder="10 digit mobile number"><label for="requestNotes">Work details</label><textarea id="requestNotes" maxlength="500" placeholder="What needs to be done? Add timing or site instructions."></textarea><button class="btn btn-primary" onclick="sendRequest('${esc(w.id)}')">Send request for ${esc(w.name)}</button></div>`;showSheet('sheet')}
+
+/* ============================================================
+   12. WORKER SCREEN
+   ============================================================ */
+function renderWorker(){
+  const box = document.getElementById('myProfileBox');
+
+  if(S.me){
+    const s = skillById(S.me.skill), a = areaById(S.me.area);
+    box.innerHTML = `
+      <div class="profile">
+        <div class="pf-top">
+          <div class="avatar">${mono(S.me.name)}</div>
+          <div>
+            <div class="pf-name">${S.me.name}</div>
+            <div class="pf-meta">${s[S.lang]} · ${a[S.lang]}</div>
+          </div>
+          <div class="pf-rate"><b>₹${S.me.rate}</b><span>${t('perDay')}</span></div>
+        </div>
+        <div class="pf-bottom">
+          <span class="pf-status ${S.me.available?'':'off'}"><i></i>${S.me.available ? t('availableToday') : t('busyToday')}</span>
+          <div style="display:flex;gap:8px;align-items:center">
+            <button class="btn btn-sm" style="background:rgba(255,255,255,.13);color:#F6F2EA" onclick="toggleMyAvail()">
+              ${S.me.available ? t('busyToday') : t('availableToday')}
+            </button>
+            <button class="btn btn-sm" style="background:transparent;border:1px solid rgba(255,255,255,.25);color:#F6F2EA" onclick="startProfile()">
+              ${t('editProfile')}
+            </button>
+          </div>
+        </div>
+      </div>`;
+  }else{
+    box.innerHTML = `
+      <div class="empty" style="margin-bottom:14px">${t('noProfile')}</div>
+      <button class="btn btn-primary" onclick="startProfile()">${t('createProfile')}</button>`;
+  }
+
+  /* requests */
+  const reqList = document.getElementById('reqList');
+  const head = document.getElementById('reqHead');
+  const mine = S.me ? S.requests.filter(r => r.workerId === S.me.id) : [];
+
+  if(mine.length){
+    head.style.display = 'flex';
+    reqList.innerHTML = mine.map(r => {
+      const s = skillById(r.skill), a = areaById(r.area), tint = tintFor(r.skill);
+      const done = r.status !== 'pending';
+      return `
+      <div class="rowcard">
+        <div class="rowtop">
+          <div class="avatar" style="background:${tint.bg};color:${tint.fg}">${mono(r.workerName)}</div>
+          <div style="flex:1;min-width:0">
+            <div class="rowttl">${s[S.lang]} · ${a[S.lang]}</div>
+            <div class="rowsub">${done ? (r.status === 'accepted' ? t('accepted') : t('declined')) : t('request')}</div>
+          </div>
+          <div class="rowrate">₹${r.rate}<span>${t('perDay')}</span></div>
+        </div>
+        ${done ? '' : `
+        <div class="rowacts">
+          <button class="btn btn-primary" onclick="answerRequest('${r.id}','accepted')">${t('accept')}</button>
+          <button class="btn btn-ghost" onclick="answerRequest('${r.id}','declined')">${t('decline')}</button>
+        </div>`}
+      </div>`;
+    }).join('');
+  }else{
+    head.style.display = S.me ? 'flex' : 'none';
+    reqList.innerHTML = S.me ? `<div class="empty">${t('noRequests')}</div>` : '';
+  }
+
+  /* open jobs */
+  const jb = document.getElementById('jobList');
+  if(!S.jobs.length){
+    jb.innerHTML = `<div class="empty">${t('noJobs')}</div>`;
+    return;
+  }
+  jb.innerHTML = S.jobs.slice().reverse().map(j => {
+    const s = skillById(j.skill), a = areaById(j.area), tint = tintFor(j.skill);
+    return `
+    <div class="rowcard">
+      <div class="rowtop">
+        <div class="avatar" style="background:${tint.bg};color:${tint.fg}">${mono(s[S.lang])}</div>
+        <div style="flex:1;min-width:0">
+          <div class="rowttl">${s[S.lang]} · ${j.count} ${t('workers')}</div>
+          <div class="rowsub">${a[S.lang]}</div>
+        </div>
+        <div class="rowrate">₹${j.rate}<span>${t('perDay')}</span></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function answerRequest(id, status){
+  const r = S.requests.find(x => x.id === id);
+  if(!r) return;
+  r.status = status;
+  save();
+  renderWorker();
+  toast(status === 'accepted' ? t('accepted') : t('declined'));
+  speak(status === 'accepted' ? t('accepted') : t('declined'));
+}
+
+function toggleMyAvail(){
+  if(!S.me) return;
+  S.me.available = !S.me.available;
+  const w = S.workers.find(x => x.id === S.me.id);
+  if(w) w.available = S.me.available;
+  save(); renderWorker();
+  speak(S.me.available ? t('availableToday') : t('busyToday'));
+}
+
+/* ============================================================
+   13. ADD WORKER
+   ============================================================ */
+function startProfile(){
+  if(S.me){
+    S.draft = {skill:S.me.skill, rate:S.me.rate, area:S.me.area, phone:S.me.phone};
+    document.getElementById('wName').value = S.me.name;
+  }else{
+    S.draft = {skill:null, rate:600, area:null, phone:null};
+    document.getElementById('wName').value = '';
+  }
+  go('s-addworker');
+}
+
+function renderAddWorker(){
+  optsHTML('addSkills', SKILLS, S.draft.skill, 'pickDraftSkill');
+  optsHTML('areaGrid',  AREAS,  S.draft.area,  'pickDraftArea');
+
+  document.getElementById('rateVal').textContent = S.draft.rate;
+
+  const pb = document.getElementById('phoneBtn');
+  const pv = document.getElementById('phoneVal');
+  if(S.draft.phone){
+    pv.textContent = S.draft.phone;
+    pb.classList.remove('empty');
+    pv.removeAttribute('data-t');
+  }else{
+    pv.textContent = t('phoneEmpty');
+    pv.setAttribute('data-t','phoneEmpty');
+    pb.classList.add('empty');
+  }
+}
+
+function pickDraftSkill(id){ S.draft.skill = id; renderAddWorker(); speak(skillById(id)[S.lang]); }
+function pickDraftArea(id){  S.draft.area  = id; renderAddWorker(); speak(areaById(id)[S.lang]); }
+
+function bumpRate(d){
+  S.draft.rate = Math.max(200, Math.min(5000, S.draft.rate + d));
+  document.getElementById('rateVal').textContent = S.draft.rate;
+  speak(String(S.draft.rate));
+}
+
+function pickPhone(){
+  openKeypad(v => {
+    S.draft.phone = v;
+    renderAddWorker();
+  });
+}
+
+function voiceName(){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SR){ toast(t('micNo')); return; }
+  const rec = new SR();
+  rec.lang = S.lang === 'hi' ? 'hi-IN' : 'en-IN';
+  rec.interimResults = false;
+  rec.maxAlternatives = 1;
+  toast(t('listening'));
+  rec.onresult = e => {
+    const txt = e.results[0][0].transcript.trim();
+    document.getElementById('wName').value = txt;
+    speak(txt);
+  };
+  rec.onerror = () => toast(t('micNo'));
+  try{ rec.start(); }catch(e){ toast(t('micNo')); }
+}
+
+function publishWorker(){
+  if(!S.draft.skill){ flash(t('needTrade')); return; }
+  if(!S.draft.area){  flash(t('needArea'));  return; }
+  if(!S.draft.phone){ flash(t('needPhone')); return; }
+
+  let name = document.getElementById('wName').value.trim();
+  if(!name) name = (S.lang === 'hi' ? 'मजदूर ' : 'Worker ') + S.draft.phone.slice(-4);
+
+  if(S.me){
+    const w = S.workers.find(x => x.id === S.me.id);
+    Object.assign(S.me, {name, skill:S.draft.skill, rate:S.draft.rate, area:S.draft.area, phone:S.draft.phone});
+    if(w) Object.assign(w, {name, skill:S.draft.skill, rate:S.draft.rate, area:S.draft.area, phone:S.draft.phone});
+  }else{
+    const nw = {
+      id: 'w' + Date.now(),
+      name, skill: S.draft.skill, rate: S.draft.rate,
+      area: S.draft.area, phone: S.draft.phone, available: true
+    };
+    S.workers.push(nw);
+    S.me = Object.assign({}, nw);
+  }
+
+  save();
+  toast(t('savedWorker'));
+  speak(t('savedWorker'));
+  setTimeout(() => go('s-worker'), 500);
+}
+
+/* ============================================================
+   14. POST JOB
+   ============================================================ */
+function renderPostJob(){
+  optsHTML('jobSkills',  SKILLS, S.jobDraft.skill, 'pickJobSkill');
+  optsHTML('jobAreaGrid', AREAS, S.jobDraft.area,  'pickJobArea');
+
+  document.getElementById('countVal').textContent   = S.jobDraft.count;
+  document.getElementById('jobRateVal').textContent = S.jobDraft.rate;
+
+  const pb = document.getElementById('jobPhoneBtn');
+  const pv = document.getElementById('jobPhoneVal');
+  if(S.jobDraft.phone){
+    pv.textContent = S.jobDraft.phone;
+    pb.classList.remove('empty');
+  }else{
+    pv.textContent = t('phoneEmpty');
+    pb.classList.add('empty');
+  }
+}
+
+function pickJobSkill(id){ S.jobDraft.skill = id; renderPostJob(); speak(skillById(id)[S.lang]); }
+function pickJobArea(id){  S.jobDraft.area  = id; renderPostJob(); speak(areaById(id)[S.lang]); }
+
+function bumpCount(d){
+  S.jobDraft.count = Math.max(1, Math.min(50, S.jobDraft.count + d));
+  document.getElementById('countVal').textContent = S.jobDraft.count;
+  speak(String(S.jobDraft.count));
+}
+function bumpJobRate(d){
+  S.jobDraft.rate = Math.max(200, Math.min(5000, S.jobDraft.rate + d));
+  document.getElementById('jobRateVal').textContent = S.jobDraft.rate;
+  speak(String(S.jobDraft.rate));
+}
+function pickJobPhone(){
+  openKeypad(v => { S.jobDraft.phone = v; renderPostJob(); });
+}
+
+function publishJob(){
+  if(!S.jobDraft.skill){ flash(t('needTrade')); return; }
+  if(!S.jobDraft.area){  flash(t('needArea'));  return; }
+  if(!S.jobDraft.phone){ flash(t('needPhone')); return; }
+
+  S.jobs.push({
+    id: 'j' + Date.now(),
+    skill: S.jobDraft.skill,
+    count: S.jobDraft.count,
+    rate: S.jobDraft.rate,
+    area: S.jobDraft.area,
+    phone: S.jobDraft.phone
+  });
+  save();
+  toast(t('savedJob'));
+  speak(t('savedJob'));
+  setTimeout(() => go('s-worker'), 600);
+}
+
+/* ============================================================
+   15. SHEETS + KEYPAD
+   ============================================================ */
+function syncBackdrop(){
+  const any = document.querySelector('.sheet.show');
+  document.getElementById('backdrop').classList.toggle('show', !!any);
+}
+function showSheet(id){
+  document.getElementById(id).classList.add('show');
+  syncBackdrop();
+}
+function hideAll(){
+  document.querySelectorAll('.sheet').forEach(s => s.classList.remove('show'));
+  syncBackdrop();
+}
+
+let kpVal = '', kpCb = null;
+
+function openKeypad(cb){
+  kpVal = ''; kpCb = cb;
+  document.getElementById('kpTitle').textContent = t('kpTitle');
+  drawKp();
+  showSheet('kpSheet');
+  speak(t('kpTitle'));
+}
+
+function drawKp(){
+  const d = document.getElementById('kpDisplay');
+  if(kpVal){
+    d.textContent = kpVal;
+    d.classList.remove('empty');
+  }else{
+    d.textContent = '— — — —';
+    d.classList.add('empty');
+  }
+
+  const g = document.getElementById('kpGrid');
+  if(g.dataset.built) return;
+  g.dataset.built = '1';
+  g.innerHTML = '';
+  ['1','2','3','4','5','6','7','8','9','del','0','ok'].forEach(k => {
+    const b = document.createElement('button');
+    if(k === 'del'){ b.className = 'kp-del'; b.innerHTML = svg('back', 18); }
+    else if(k === 'ok'){ b.className = 'kp-ok'; b.innerHTML = svg('check', 20, 2.2); }
+    else b.textContent = k;
+
+    b.onclick = () => {
+      if(k === 'del') kpVal = kpVal.slice(0,-1);
+      else if(k === 'ok'){ kpOk(); return; }
+      else if(kpVal.length < 10){ kpVal += k; speak(k); }
+      drawKp();
+    };
+    g.appendChild(b);
+  });
+}
+
+function kpOk(){
+  if(kpVal.length === 10){
+    if(kpCb) kpCb(kpVal);
+    hideAll();
+  }else{
+    flash(t('fullNumber'));
+  }
+}
+
+/* ============================================================
+   ADMIN OPERATIONS
+   ============================================================ */
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function setApiState(live){const el=document.getElementById('apiStatus');if(!el)return;el.classList.toggle('live',live);el.innerHTML=`<i></i>${live?'Database synced':'Offline · local copy'}`}
+let knownRequestIds=new Set(S.requests.map(r=>r.id)), databaseInitialized=false;
+function updateRequestBadge(){const count=S.requests.filter(r=>r.status==='pending').length,b=document.getElementById('adminBadge');if(!b)return;b.textContent=count>99?'99+':count;b.hidden=count===0}
+async function loadDatabase(){if(location.protocol==='file:'){setApiState(false);return}try{const r=await fetch('/api/data');if(!r.ok)throw Error();const d=await r.json();const incoming=(d.requests||[]).filter(x=>!knownRequestIds.has(x.id)&&x.status==='pending');S.workers=d.workers||[];S.jobs=d.jobs||[];S.requests=d.requests||[];S.requests.forEach(x=>knownRequestIds.add(x.id));localStorage.setItem('kw_workers',JSON.stringify(S.workers));localStorage.setItem('kw_jobs',JSON.stringify(S.jobs));localStorage.setItem('kw_requests',JSON.stringify(S.requests));setApiState(true);updateRequestBadge();renderHome();renderEmployer();renderWorker();if(document.getElementById('s-admin').classList.contains('active')){renderAdmin();if(databaseInitialized&&incoming.length){toast('New hiring request received');openRequest(incoming[0].id)}}databaseInitialized=true}catch(e){setApiState(false)}}
+function renderAdmin(){
+ const available=S.workers.filter(w=>w.available).length, assigned=S.requests.filter(r=>r.status==='accepted').length;
+ document.getElementById('adminKpis').innerHTML=[['People on roster',S.workers.length,'Workforce records'],['Available today',available,'Ready for a new assignment'],['Open jobs',S.jobs.length,'Across all local areas'],['Assignments',assigned,'Recorded placements']].map(k=>`<div class="admin-kpi"><span>${k[0]}</span><b>${k[1]}</b><small>${k[2]}</small></div>`).join('');
+ updateRequestBadge();const pending=S.requests.filter(r=>r.status==='pending').length;document.getElementById('adminPendingCount').textContent=pending?`${pending} pending`: 'All caught up';document.getElementById('adminPendingCount').className=pending?'request-status':'request-status accepted';
+ const inbox=document.getElementById('adminRequests');inbox.innerHTML=S.requests.length?S.requests.slice().sort((a,b)=>b.at-a.at).map(r=>{const label=r.status==='pending'?'Needs review':r.status==='accepted'?'Accepted':'Declined';return `<div class="request-card"><div class="request-main"><span class="request-avatar">${esc(mono(r.workerName))}</span><div><strong>${esc(r.workerName)} · ${esc(skillById(r.skill).en)}</strong><small>${esc(areaById(r.area).en)} · ₹${Number(r.rate)||0}/day · ${new Date(Number(r.at)||Date.now()).toLocaleString()}</small></div></div><div class="request-actions"><span class="request-status ${esc(r.status)}">${label}</span><button class="request-view" onclick="openRequest('${esc(r.id)}')">Details</button></div></div>`}).join(''):`<div class="admin-empty">No hiring requests yet. New requests will appear here.</div>`;
+ const q=(document.getElementById('adminSearch')?.value||'').toLowerCase(),f=document.getElementById('adminAvailability')?.value||'all';
+ const rows=S.workers.filter(w=>(f==='all'||(f==='available'?w.available:!w.available))&&`${w.name} ${skillById(w.skill).en} ${areaById(w.area).en}`.toLowerCase().includes(q));
+ document.getElementById('adminWorkers').innerHTML=rows.length?rows.map(w=>{const tint=tintFor(w.skill);return `<tr><td><div class="admin-person"><span class="avatar" style="background:${tint.bg};color:${tint.fg}">${esc(mono(w.name))}</span>${esc(w.name)}</div></td><td>${esc(skillById(w.skill).en)}</td><td>${esc(areaById(w.area).en)}</td><td>₹${Number(w.rate)||0}/day</td><td><span class="admin-status ${w.available?'':'busy'}">${w.available?'Available':'Assigned'}</span></td><td><button class="admin-action" onclick="adminToggle('${esc(w.id)}')">${w.available?'Mark busy':'Set available'}</button> <button class="admin-action danger" onclick="adminDeleteWorker('${esc(w.id)}')">Remove</button></td></tr>`}).join(''):`<tr><td colspan="6" class="admin-empty">No worker records match this search.</td></tr>`;
+ document.getElementById('adminJobs').innerHTML=S.jobs.length?S.jobs.map(j=>{const done=S.requests.filter(r=>r.jobId===j.id).length,remaining=Math.max(0,(Number(j.count)||1)-done);return `<div class="admin-jobrow"><div><strong>${esc(skillById(j.skill).en)} needed</strong><small>${esc(areaById(j.area).en)} · ${esc(j.count)} worker${j.count===1?'':'s'}</small></div><span>₹${Number(j.rate)||0}/day</span><span>${remaining} spot${remaining===1?'':'s'} open</span><span class="admin-status">Open</span><button class="admin-action danger" onclick="adminCloseJob('${esc(j.id)}')">Close job</button></div>`}).join(''):`<div class="admin-empty">No open jobs. Create a posting to start hiring.</div>`;
+ const jobs=document.getElementById('dispatchJob'), workers=document.getElementById('dispatchWorker');
+ jobs.innerHTML=S.jobs.length?S.jobs.map(j=>`<option value="${esc(j.id)}">${esc(skillById(j.skill).en)} · ${esc(areaById(j.area).en)} · ₹${Number(j.rate)||0}/day</option>`).join(''):'<option value="">No open jobs</option>';
+ const free=S.workers.filter(w=>w.available);workers.innerHTML=free.length?free.map(w=>`<option value="${esc(w.id)}">${esc(w.name)} · ${esc(skillById(w.skill).en)}</option>`).join(''):'<option value="">No available workers</option>';
+ const button=document.querySelector('.admin-dispatch .btn');button.disabled=!S.jobs.length||!free.length;button.style.opacity=button.disabled?'.55':'1';
+ renderRequestInbox();
+}
+function renderRequestInbox(){const pending=S.requests.filter(r=>r.status==='pending').length,b=document.getElementById('adminPendingCount');b.textContent=pending?`${pending} pending`:'All caught up';b.className=pending?'request-status':'request-status accepted';const inbox=document.getElementById('adminRequests');inbox.innerHTML=S.requests.length?S.requests.slice().sort((a,b)=>b.at-a.at).map(r=>{const label=r.status==='pending'?'Needs review':r.status==='accepted'?'Accepted':'Declined';return `<div class="request-card"><div class="request-main"><span class="request-avatar">${esc(mono(r.requesterName||r.workerName))}</span><div><strong>${esc(r.requesterName||'Employer')} → ${esc(r.workerName)} · ${esc(skillById(r.skill).en)}</strong><small>${esc(areaById(r.area).en)} · ₹${Number(r.rate)||0}/day · ${new Date(Number(r.at)||Date.now()).toLocaleString()}</small></div></div><div class="request-actions"><span class="request-status ${esc(r.status)}">${label}</span><button class="request-view" onclick="openRequest('${esc(r.id)}')">Details</button></div></div>`}).join(''):`<div class="admin-empty">No hiring requests yet. New requests will appear here.</div>`}
+function openRequest(id){const r=S.requests.find(x=>x.id===id);if(!r)return;const w=S.workers.find(x=>x.id===r.workerId)||{};const status=r.status==='pending'?'Needs review':r.status==='accepted'?'Accepted':'Declined';document.getElementById('sheetBody').innerHTML=`<div class="request-detail"><p class="eyebrow">HIRING REQUEST · ${esc(r.id)}</p><h2>${esc(r.workerName||w.name||'Worker request')}</h2><p class="detail-sub">Received ${new Date(Number(r.at)||Date.now()).toLocaleString()} · ${status}</p><div class="request-detail-grid"><div class="request-detail-item"><span>Worker</span><b>${esc(r.workerName||w.name||'—')}</b></div><div class="request-detail-item"><span>Trade</span><b>${esc(skillById(r.skill).en)}</b></div><div class="request-detail-item"><span>Work area</span><b>${esc(areaById(r.area).en)}</b></div><div class="request-detail-item"><span>Daily rate</span><b>₹${Number(r.rate)||0} / day</b></div><div class="request-detail-item"><span>Worker phone</span><b>${esc(r.workerPhone||w.phone||'Not provided')}</b></div><div class="request-detail-item"><span>Availability</span><b>${w.available?'Available':r.status==='accepted'?'Assigned':'Check worker record'}</b></div><div class="request-detail-item"><span>Worker record</span><b>${esc(r.workerId)}</b></div><div class="request-detail-item"><span>Request status</span><b>${status}</b></div></div>${r.status==='pending'?`<div class="request-detail-actions"><button class="btn btn-primary" onclick="reviewRequest('${esc(r.id)}','accepted')">Approve request</button><button class="btn btn-ghost" onclick="reviewRequest('${esc(r.id)}','declined')">Decline</button></div>`:''}</div>`;showSheet('sheet')}
+function openRequest(id){const r=S.requests.find(x=>x.id===id);if(!r)return;const w=S.workers.find(x=>x.id===r.workerId)||{};const status=r.status==='pending'?'Needs review':r.status==='accepted'?'Accepted':'Declined';document.getElementById('sheetBody').innerHTML=`<div class="request-detail"><p class="eyebrow">HIRING REQUEST · ${esc(r.id)}</p><h2>${esc(r.requesterName||'Employer request')}</h2><p class="detail-sub">Received ${new Date(Number(r.at)||Date.now()).toLocaleString()} · ${status}</p><div class="request-detail-grid"><div class="request-detail-item"><span>Employer contact</span><b>${esc(r.requesterPhone||'Not provided')}</b></div><div class="request-detail-item"><span>Worker</span><b>${esc(r.workerName||w.name||'—')}</b></div><div class="request-detail-item"><span>Trade</span><b>${esc(skillById(r.skill).en)}</b></div><div class="request-detail-item"><span>Work area</span><b>${esc(areaById(r.area).en)}</b></div><div class="request-detail-item"><span>Daily rate</span><b>₹${Number(r.rate)||0} / day</b></div><div class="request-detail-item"><span>Worker phone</span><b>${esc(r.workerPhone||w.phone||'Not provided')}</b></div><div class="request-detail-item"><span>Availability</span><b>${w.available?'Available':r.status==='accepted'?'Assigned':'Check worker record'}</b></div><div class="request-detail-item"><span>Worker record</span><b>${esc(r.workerId)}</b></div><div class="request-detail-item"><span>Request status</span><b>${status}</b></div><div class="request-detail-item"><span>Work details</span><b>${esc(r.jobNotes||'No extra instructions')}</b></div></div>${r.status==='pending'?`<div class="request-detail-actions"><button class="btn btn-primary" onclick="reviewRequest('${esc(r.id)}','accepted')">Approve request</button><button class="btn btn-ghost" onclick="reviewRequest('${esc(r.id)}','declined')">Decline</button></div>`:''}</div>`;showSheet('sheet')}
+function reviewRequest(id,status){const r=S.requests.find(x=>x.id===id);if(!r||r.status!=='pending')return;r.status=status;if(status==='accepted'){const w=S.workers.find(x=>x.id===r.workerId);if(w)w.available=false}save();renderAdmin();renderEmployer();renderWorker();hideAll();toast(status==='accepted'?'Request approved · worker marked assigned':'Request declined')}
+function adminToggle(id){const w=S.workers.find(x=>x.id===id);if(!w)return;w.available=!w.available;save();renderAdmin();renderEmployer();renderWorker();toast(`${w.name}: ${w.available?'available':'marked busy'}`)}
+function adminDeleteWorker(id){const w=S.workers.find(x=>x.id===id);if(!w||!confirm(`Remove ${w.name} from the worker directory?`))return;S.workers=S.workers.filter(x=>x.id!==id);S.requests=S.requests.filter(x=>x.workerId!==id);save();renderAdmin();renderEmployer();renderWorker();toast('Worker record removed')}
+function adminCloseJob(id){S.jobs=S.jobs.filter(x=>x.id!==id);save();renderAdmin();renderWorker();toast('Job closed')}
+function dispatchWorker(){const j=S.jobs.find(x=>x.id===document.getElementById('dispatchJob').value),w=S.workers.find(x=>x.id===document.getElementById('dispatchWorker').value);if(!j||!w||!w.available)return;S.requests.unshift({id:'r'+Date.now(),workerId:w.id,workerName:w.name,workerPhone:w.phone,skill:w.skill,area:j.area,rate:j.rate,jobId:j.id,status:'accepted',at:Date.now()});knownRequestIds.add(S.requests[0].id);w.available=false;save();renderAdmin();renderEmployer();renderWorker();toast(`${w.name} assigned to ${skillById(j.skill).en.toLowerCase()} job`)}
+
+/* ============================================================
+   16. TOAST + REFRESH
+   ============================================================ */
+let toastTimer = null;
+function toast(msg){
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2300);
+}
+function flash(msg){ toast(msg); speak(msg); }
+
+function refreshAll(){
+  renderHome();
+  renderEmployer();
+  renderWorker();
+  if(document.getElementById('s-addworker').classList.contains('active')) renderAddWorker();
+  if(document.getElementById('s-postjob').classList.contains('active')) renderPostJob();
+}
+
+/* ============================================================
+   17. BOOT
+   ============================================================ */
+window.addEventListener('scroll', () => {
+  document.getElementById('topbar').classList.toggle('scrolled', window.scrollY > 6);
+}, {passive:true});
+
+document.addEventListener('keydown', e => { if(e.key === 'Escape') hideAll(); });
+
+applyLang();
+renderHome();
+renderEmployer();
+renderWorker();
+loadDatabase();
+setInterval(() => { if(document.visibilityState === 'visible') loadDatabase(); }, 5000);
+setTimeout(() => { document.querySelectorAll('#langSeg button').forEach(b => b.classList.toggle('on', b.dataset.lang === S.lang)); }, 0);
+</script>
+</body>
+</html>
+
