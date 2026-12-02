@@ -18,5 +18,11 @@ The first run creates the database and sample worker/job records. Changes from t
 - **Hiring requests:** new requests show in the Manage tab inbox with a pending badge. When the dashboard is open, new requests pop up automatically. Open a request for employer contact, work notes, worker details, trade, area, rate, phone, worker record ID, timestamp, and status. Approve or decline requests from the detail pop-up. The dashboard checks the database every five seconds for requests created in another browser session.
 - **Language:** switch between English and Hindi in the header.
 
+## Jekyll theme
+
+The GitHub Pages configuration uses the supported Cayman Jekyll theme, with Kaam's forest-green palette in `assets/css/style.scss`. The standalone app keeps its own responsive interface while Jekyll adds the theme stylesheet when Pages builds the site.
+
+GitHub Pages can publish the static interface, but it cannot run `server.py` or SQLite. For shared, persistent hiring requests, run the Python API on a Python-capable host and point the app at that API.
+
 This is a local starter app. It has no user accounts or access control; add authentication and role permissions before exposing the admin dashboard beyond a trusted local environment.
 
