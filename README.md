@@ -22,7 +22,7 @@ The first run creates the database and sample worker/job records. Changes from t
 
 The GitHub Pages configuration uses the supported Cayman Jekyll theme, with Kaam's forest-green palette in `assets/css/style.scss`. The standalone app keeps its own responsive interface while Jekyll adds the theme stylesheet when Pages builds the site.
 
-GitHub Pages can publish the static interface, but it cannot run `server.py` or SQLite. For shared, persistent hiring requests, run the Python API on a Python-capable host and point the app at that API.
+The `.github/workflows/pages.yml` workflow builds and deploys the Jekyll site on pushes to `main`. In the repository, choose **Settings → Pages → Build and deployment → GitHub Actions** to enable it. GitHub Pages publishes the static interface; it cannot run `server.py` or SQLite. For shared, persistent hiring requests, run the Python API on a Python-capable host and point the app at that API.
 
 This is a local starter app. It has no user accounts or access control; add authentication and role permissions before exposing the admin dashboard beyond a trusted local environment.
 
