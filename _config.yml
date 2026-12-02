@@ -1,0 +1,12 @@
+title: Kaam — Local hiring, refined
+description: Local hiring, job postings, and workforce management.
+url: https://0x1john.github.io
+baseurl: /kaam
+theme: jekyll-theme-cayman
+exclude:
+  - README.md
+  - server.py
+  - kaam.sqlite3
+  - .venv/
+  - __pycache__/
+
