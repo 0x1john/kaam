@@ -1,0 +1,5 @@
+# Local database and Python runtime artifacts
+kaam.sqlite3
+__pycache__/
+*.py[cod]
+
